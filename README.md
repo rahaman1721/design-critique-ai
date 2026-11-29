@@ -35,22 +35,76 @@ Upload any UI screenshot and receive a comprehensive, real-time streaming design
 
 ---
 
-## 🔬 What It Does
+## 🏛️ System Architecture & SSE Streaming Pipeline
 
-| Step | Description |
-|:--|:--|
-| 1 | Drag & drop any UI screenshot (PNG/JPG/WebP) into the dark-theme upload zone |
-| 2 | FastAPI backend compresses and sends the image to Gemini 2.0 Flash Vision |
-| 3 | Gemini analyzes the design and returns structured JSON critique |
-| 4 | Frontend renders categories progressively via real-time **Server-Sent Events (SSE)** |
-| 5 | View overall score, grade, per-category breakdown, priority fixes, and highlights |
+```mermaid
+flowchart LR
+    subgraph Client["Frontend (React 19 + TypeScript)"]
+        Upload["UploadZone (Drag & Drop <= 10MB)"]
+        Preview["ImagePreview (Left Panel)"]
+        StreamUI["AnalysisPanel (SSE EventSource)"]
+    end
+
+    subgraph Backend["FastAPI Server (Python 3.11)"]
+        Endpoint["POST /api/critique"]
+        Pillow["Pillow In-Memory Resize (<= 1920x1920)"]
+        Prompt["15-Category Heuristic Prompt Builder"]
+    end
+
+    subgraph AI["Google Cloud AI"]
+        Gemini["Gemini 2.0 Flash Vision"]
+    end
+
+    Upload --> Preview
+    Upload --> Endpoint
+    Endpoint --> Pillow
+    Pillow --> Prompt
+    Prompt --> Gemini
+    Gemini -->|"Structured JSON Output"| Endpoint
+    Endpoint -->|"Progressive SSE Chunks"| StreamUI
+```
+
+### Real-Time Audit Sequence
+
+```mermaid
+sequenceDiagram
+    actor Designer
+    participant ReactUI as React 19 Client
+    participant FastAPI as FastAPI Backend
+    participant Pillow as Pillow Optimizer
+    participant Gemini as Gemini 2.0 Flash Vision
+
+    Designer->>ReactUI: Drops UI Screenshot (PNG/JPG/WebP)
+    ReactUI->>ReactUI: Render local ImagePreview + loading skeleton
+    ReactUI->>FastAPI: POST multipart image payload
+    FastAPI->>Pillow: Validate size (<=10MB) & resize (max 1920px)
+    Pillow-->>FastAPI: Optimized in-memory buffer (never persisted)
+    FastAPI->>Gemini: Send image + 15-category WCAG/UX rubric
+    Gemini-->>FastAPI: Return structured audit scores & fixes
+    loop Progressive Category Streaming
+        FastAPI-->>ReactUI: SSE event (category score, grade, remediation)
+        ReactUI-->>Designer: Animate score ring & category cards live
+    end
+```
+
+---
+
+## 🔬 How It Works
+
+| Step | Execution Stage | Key Benefit |
+|:--:|:--|:--|
+| **1** | Drag & drop any UI screenshot (`PNG` / `JPG` / `WebP`) into the upload zone | Instant local preview with zero page reloads |
+| **2** | FastAPI validates size (`<= 10MB`) & Pillow downscales in-memory (`<= 1920x1920px`) | Lower token latency & zero disk persistence |
+| **3** | Gemini 2.0 Flash Vision evaluates design against 15 heuristic & WCAG 2.1 rules | Structured, objective scoring rather than vague text |
+| **4** | Frontend renders categories progressively via **Server-Sent Events (SSE)** | Immediate perceived responsiveness |
+| **5** | Inspect overall Health Score (`0-100`), letter grade, priority fixes & highlights | Actionable engineering & design checklist |
 
 ---
 
 ## 📋 15 Audit Categories
 
 | # | Category | What's Evaluated |
-|:--|:--|:--|
+|:--:|:--|:--|
 | 1 | **Visual Hierarchy** | Z-pattern, F-pattern, focal points, contrast of importance |
 | 2 | **Color & Contrast** | WCAG contrast ratios, color harmony, semantic color use |
 | 3 | **Typography** | Type scale, readability, line height, font pairing |
@@ -107,7 +161,7 @@ npm run dev
 
 ## 🏗️ Project Structure
 
-```
+```text
 design-critique-ai/
 ├── backend/
 │   ├── main.py              # FastAPI app — SSE streaming endpoint
