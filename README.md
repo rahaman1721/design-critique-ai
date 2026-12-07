@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="assets/animated-banner.svg" width="100%" alt="Design Critique AI — Vision UX Audit" />
+</div>
+
 # Design Critique AI 🎨
 
 > **15-Category AI-Powered UI/UX Audit Tool — Gemini 2.0 Flash Vision × FastAPI × React 19**
