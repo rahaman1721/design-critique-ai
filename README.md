@@ -223,8 +223,7 @@ design-critique-ai/
 
 </div>
 
-### 🔍 ATS Search Tags & Hiring Hashtags
-#AIApplicationDeveloper #GeminiVision #Python #FastAPI #UIUXEngineer #WCAG #React19 #TypeScript #Accessibility #ChennaiJobs #MaduraiJobs #SingaporeJobs #DubaiJobs #SaudiArabiaJobs #ImmediateJoiner
+<!-- Technical & Role Keywords: AIApplicationDeveloper, GeminiVision, Python, FastAPI, UIUXEngineer, WCAG, React19, TypeScript, Accessibility, ChennaiJobs, MaduraiJobs, SingaporeJobs, DubaiJobs, SaudiArabiaJobs, ImmediateJoiner -->
 
 <div align="center">
   <sub>Designed, Engineered & Security-Verified by Obaidhur Rahaman © 2026</sub>
