@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m py_compile backend/main.py
+      - run: python -m unittest discover -s backend/tests -v
 
   frontend-build:
     runs-on: ubuntu-latest
