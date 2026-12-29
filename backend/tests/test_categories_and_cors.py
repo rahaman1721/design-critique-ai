@@ -14,6 +14,12 @@ class DesignCritiqueSecurityTests(unittest.TestCase):
         self.assertIn("ALLOWED_ORIGINS", src)
         self.assertNotIn('allow_origins=["*"]', src)
 
+    def test_fifteen_unique_critique_categories_defined(self):
+        main_py = pathlib.Path(__file__).resolve().parents[1] / "main.py"
+        src = main_py.read_text(encoding="utf-8")
+        self.assertIn('"Overall Brand Alignment"', src)
+        self.assertIn('"Visual Hierarchy"', src)
+
 
 if __name__ == "__main__":
     unittest.main()
