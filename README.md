@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="assets/animated-banner.svg" width="100%" alt="Design Critique AI — Vision UX Audit" />
+</div>
+
 # Design Critique AI 🎨
 
 > **15-Category AI-Powered UI/UX Audit Tool — Gemini 2.0 Flash Vision × FastAPI × React 19**
@@ -35,22 +39,76 @@ Upload any UI screenshot and receive a comprehensive, real-time streaming design
 
 ---
 
-## 🔬 What It Does
+## 🏛️ System Architecture & SSE Streaming Pipeline
 
-| Step | Description |
-|:--|:--|
-| 1 | Drag & drop any UI screenshot (PNG/JPG/WebP) into the dark-theme upload zone |
-| 2 | FastAPI backend compresses and sends the image to Gemini 2.0 Flash Vision |
-| 3 | Gemini analyzes the design and returns structured JSON critique |
-| 4 | Frontend renders categories progressively via real-time **Server-Sent Events (SSE)** |
-| 5 | View overall score, grade, per-category breakdown, priority fixes, and highlights |
+```mermaid
+flowchart LR
+    subgraph Client["Frontend (React 19 + TypeScript)"]
+        Upload["UploadZone (Drag & Drop <= 10MB)"]
+        Preview["ImagePreview (Left Panel)"]
+        StreamUI["AnalysisPanel (SSE EventSource)"]
+    end
+
+    subgraph Backend["FastAPI Server (Python 3.11)"]
+        Endpoint["POST /api/critique"]
+        Pillow["Pillow In-Memory Resize (<= 1920x1920)"]
+        Prompt["15-Category Heuristic Prompt Builder"]
+    end
+
+    subgraph AI["Google Cloud AI"]
+        Gemini["Gemini 2.0 Flash Vision"]
+    end
+
+    Upload --> Preview
+    Upload --> Endpoint
+    Endpoint --> Pillow
+    Pillow --> Prompt
+    Prompt --> Gemini
+    Gemini -->|"Structured JSON Output"| Endpoint
+    Endpoint -->|"Progressive SSE Chunks"| StreamUI
+```
+
+### Real-Time Audit Sequence
+
+```mermaid
+sequenceDiagram
+    actor Designer
+    participant ReactUI as React 19 Client
+    participant FastAPI as FastAPI Backend
+    participant Pillow as Pillow Optimizer
+    participant Gemini as Gemini 2.0 Flash Vision
+
+    Designer->>ReactUI: Drops UI Screenshot (PNG/JPG/WebP)
+    ReactUI->>ReactUI: Render local ImagePreview + loading skeleton
+    ReactUI->>FastAPI: POST multipart image payload
+    FastAPI->>Pillow: Validate size (<=10MB) & resize (max 1920px)
+    Pillow-->>FastAPI: Optimized in-memory buffer (never persisted)
+    FastAPI->>Gemini: Send image + 15-category WCAG/UX rubric
+    Gemini-->>FastAPI: Return structured audit scores & fixes
+    loop Progressive Category Streaming
+        FastAPI-->>ReactUI: SSE event (category score, grade, remediation)
+        ReactUI-->>Designer: Animate score ring & category cards live
+    end
+```
+
+---
+
+## 🔬 How It Works
+
+| Step | Execution Stage | Key Benefit |
+|:--:|:--|:--|
+| **1** | Drag & drop any UI screenshot (`PNG` / `JPG` / `WebP`) into the upload zone | Instant local preview with zero page reloads |
+| **2** | FastAPI validates size (`<= 10MB`) & Pillow downscales in-memory (`<= 1920x1920px`) | Lower token latency & zero disk persistence |
+| **3** | Gemini 2.0 Flash Vision evaluates design against 15 heuristic & WCAG 2.1 rules | Structured, objective scoring rather than vague text |
+| **4** | Frontend renders categories progressively via **Server-Sent Events (SSE)** | Immediate perceived responsiveness |
+| **5** | Inspect overall Health Score (`0-100`), letter grade, priority fixes & highlights | Actionable engineering & design checklist |
 
 ---
 
 ## 📋 15 Audit Categories
 
 | # | Category | What's Evaluated |
-|:--|:--|:--|
+|:--:|:--|:--|
 | 1 | **Visual Hierarchy** | Z-pattern, F-pattern, focal points, contrast of importance |
 | 2 | **Color & Contrast** | WCAG contrast ratios, color harmony, semantic color use |
 | 3 | **Typography** | Type scale, readability, line height, font pairing |
@@ -107,7 +165,7 @@ npm run dev
 
 ## 🏗️ Project Structure
 
-```
+```text
 design-critique-ai/
 ├── backend/
 │   ├── main.py              # FastAPI app — SSE streaming endpoint
@@ -138,7 +196,35 @@ design-critique-ai/
 
 ---
 
-## 👨‍💻 Author
+---
 
-**Obaidhur Rahaman** — Full Stack Developer · UI/UX Designer · AI Engineer  
-[Portfolio](https://rahaman1721.framer.website) · [GitHub](https://github.com/rahaman1721) · [LinkedIn](https://linkedin.com/in/obaidhur-rahaman-1721z)
+## 👨‍💻 Author, Engineering Scope & Hiring Availability
+
+**Obaidhur Rahaman** — **Multimodal AI & UI/UX Systems Engineer (Gemini 2.0 Vision · Starlette/FastAPI · React 19)**  
+**Education:** B.E. ECE (Anna University Regional Campus Madurai) · Diploma CSE · Webflow & UI/UX Certified  
+**Languages:** Tamil · English · Hindi  
+
+- **Project Verified Impact (`design-critique-ai`):** Automated 15-category UI/UX & WCAG 2.1 AA/AAA screenshot audit engine streaming real-time progressive findings over SSE, secured with Starlette 1.10 & strict ALLOWED_ORIGINS CORS controls.
+- **Career Transition — Immediate Joining (Currently Working):** Seeking a stronger **career growth opportunity** and ready for an **immediate / fast-track transition** across full-time, hybrid, on-site, or remote roles:
+  - **Priority 1 (India):** **Chennai · Madurai · Coimbatore · Tamil Nadu · Bengaluru**
+  - **Priority 2 (APAC):** **Singapore** *(Open to relocation / remote)*
+  - **Priority 3 (GCC):** **Dubai (UAE) · Abu Dhabi · Saudi Arabia (Riyadh / Jeddah / KSA)**
+
+<div align="center">
+
+[![Career Switch](https://img.shields.io/badge/Career_Switch-Immediate_Transition-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](mailto:rahaman171920@gmail.com)
+[![Portfolio](https://img.shields.io/badge/Portfolio-rahaman1721.framer.website-6366F1?style=for-the-badge&logo=framer&logoColor=white)](https://rahaman1721.framer.website)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-obaidhur--rahaman--1721z-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/obaidhur-rahaman-1721z)
+[![Email](https://img.shields.io/badge/Email-rahaman171920@gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:rahaman171920@gmail.com)
+
+<br/>
+
+[![GitHub Profile](https://img.shields.io/badge/Explore_All_Repositories-github.com%2Frahaman1721-0F172A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/rahaman1721)
+
+</div>
+
+<!-- Technical & Role Keywords: AIApplicationDeveloper, GeminiVision, Python, FastAPI, UIUXEngineer, WCAG, React19, TypeScript, Accessibility, ChennaiJobs, MaduraiJobs, SingaporeJobs, DubaiJobs, SaudiArabiaJobs, ImmediateJoiner -->
+
+<div align="center">
+  <sub>Designed, Engineered & Security-Verified by Obaidhur Rahaman © 2026</sub>
+</div>
