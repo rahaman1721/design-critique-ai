@@ -11,6 +11,7 @@ import TemplatesView from './components/TemplatesView'
 import SettingsView from './components/SettingsView'
 import UpgradeModal from './components/UpgradeModal'
 import AuditDetailsModal from './components/AuditDetailsModal'
+import { buildCritiqueMarkdownReport } from './utils/critiqueExporter'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('audit')
@@ -271,6 +272,41 @@ export default function App() {
                 score={score}
                 summary={summary}
               />
+
+              <button
+                type="button"
+                onClick={() => {
+                  const md = buildCritiqueMarkdownReport(
+                    {
+                      overall_score: score,
+                      overall_grade: score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F',
+                      summary,
+                    },
+                    currentCategories,
+                    currentFixes,
+                  )
+                  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement('a')
+                  a.href = url
+                  a.download = 'design-critique-report.md'
+                  a.click()
+                  URL.revokeObjectURL(url)
+                }}
+                style={{
+                  alignSelf: 'flex-end',
+                  padding: '7px 12px',
+                  borderRadius: 8,
+                  border: '1px solid rgba(255,255,255,0.16)',
+                  background: 'rgba(255,255,255,0.06)',
+                  color: '#E2E8F0',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Export Audit Report (.md)
+              </button>
 
               {/* Priority Fixes Card */}
               <PriorityFixesCard
